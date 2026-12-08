@@ -470,7 +470,7 @@ const RPC_MAP={
   forceReassign:['force_reassign',{jobNo:'p_job_no',seq:'p_seq',dept:'p_dept',oldWorkerId:'p_old_worker_id',newWorkerId:'p_new_worker_id',newWorkerName:'p_new_worker_name',adminToken:'p_admin_token'}],
   manualAssign:['manual_assign',{jobNo:'p_job_no',seq:'p_seq',workerId:'p_worker_id',workerName:'p_worker_name',adminToken:'p_admin_token'}],
   getWorkersByDept:['get_workers_by_dept',{dept:'p_dept'}],
-  getWorkerBoard:['get_worker_board',{}],
+  getWorkerBoard:['get_worker_board',{adminToken:'p_admin_token'}],
   createWorker:['create_worker',{name:'p_name',mobile:'p_mobile',dept1:'p_dept1',dept2:'p_dept2',adminToken:'p_admin_token'}],
   workerLogin:['worker_login',{mobile:'p_mobile',pin:'p_pin'}],
   setPin:['set_pin',{workerId:'p_worker_id',pin:'p_pin'}],
@@ -483,14 +483,14 @@ const RPC_MAP={
   deleteJob:['delete_job',{jobNo:'p_job_no',adminToken:'p_admin_token'}],
   getUnassignedToday:['get_unassigned_today',{}],
   getWorkerHistory:['get_worker_history',{workerId:'p_worker_id'}],
-  getPendingInspections:['get_pending_inspections',{}],
+  getPendingInspections:['get_pending_inspections',{adminToken:'p_admin_token'}],
   approveInspection:['approve_inspection',{inspId:'p_insp_id',adminToken:'p_admin_token',remarks:'p_remarks'}],
   rejectInspection:['reject_inspection',{inspId:'p_insp_id',workerMobile:'p_worker_mobile',workerName:'p_worker_name',remarks:'p_remarks',adminToken:'p_admin_token'}],
   getInspectionHistory:['get_inspection_history',{jobNo:'p_job_no'}],
-  getSummary:['get_summary',{}],
+  getSummary:['get_summary',{adminToken:'p_admin_token'}],
   adminStop:['admin_stop',{jobNo:'p_job_no',seq:'p_seq',actEndTime:'p_act_end_time',adminToken:'p_admin_token',remark:'p_remark',excessReason:'p_excess_reason'}],
   saveAdminNote:['save_admin_note',{jobNo:'p_job_no',seq:'p_seq',note:'p_note',adminToken:'p_admin_token'}],
-  searchJobs:['search_jobs',{jobNo:'p_job_no',status:'p_status'}],
+  searchJobs:['search_jobs',{jobNo:'p_job_no',status:'p_status',adminToken:'p_admin_token'}],
   adminLogout:['admin_logout',{adminToken:'p_admin_token'}],
 };
 
@@ -816,7 +816,7 @@ async function renderAdminMenu(){
   const now=Date.now();
   if((now-inspBadgeTime)>INSP_BADGE_TTL){
     // Don't block the menu paint on this — refresh in background and re-render when it lands.
-    api({action:'getPendingInspections'}).then(d=>{
+    api({action:'getPendingInspections',adminToken:currentAdmin?.token||''}).then(d=>{
       if(d.success){inspBadgeCount=d.count;inspBadgeTime=Date.now();
         if(document.getElementById('scr-admin-home').classList.contains('active'))renderAdminMenu();}
     }).catch(()=>{});
@@ -1258,7 +1258,7 @@ function closeAssignModal(){document.getElementById('assign-modal').classList.re
 // ── INSPECT BOARD ──
 async function loadInspectBoard(body){
   try{
-    const d=await api({action:'getPendingInspections'});
+    const d=await api({action:'getPendingInspections',adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     body.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--navy)">🔍 Pending Inspections</div>
@@ -1328,7 +1328,7 @@ async function rejectInspection(inspId,jobNo,seq,workerName,workerMobile){
 // ── WORKER BOARD ──
 async function loadWorkerBoard(body){
   try{
-    const d=await api({action:'getWorkerBoard'});
+    const d=await api({action:'getWorkerBoard',adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     body.innerHTML=`<div class="stat-row">
       <div class="stat-box"><div class="stat-n" style="color:var(--navy)">${d.total}</div><div class="stat-l">Workers</div></div>
@@ -1517,7 +1517,7 @@ async function createJob(){
 // ── SUMMARY ──
 async function loadSummary(body){
   try{
-    const d=await api({action:'getSummary'});
+    const d=await api({action:'getSummary',adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     if(!d.rows.length){body.innerHTML=`<div class="empty"><div class="empty-icon">📊</div><div class="empty-txt">No jobs yet</div></div>`;return;}
     body.innerHTML=`<div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:12px">📊 Job Summary (${d.rows.length})</div>`;
@@ -1617,7 +1617,7 @@ async function doSearch(){
   const resultsDiv=document.getElementById('srch-results');
   resultsDiv.innerHTML='<div class="loading"><div class="spinner"></div> Searching...</div>';
   try{
-    const d=await api({action:'searchJobs',jobNo,status:selectedStatus});
+    const d=await api({action:'searchJobs',jobNo,status:selectedStatus,adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     if(!d.results.length){resultsDiv.innerHTML='<div class="empty"><div class="empty-icon">🔎</div><div class="empty-txt">No results found</div></div>';return;}
     resultsDiv.innerHTML=`<div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px">${d.count} result(s)</div>`;

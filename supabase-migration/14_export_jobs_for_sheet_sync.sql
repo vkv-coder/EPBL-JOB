@@ -1,30 +1,11 @@
--- One-way, read-only export used by a Google Apps Script time trigger to mirror
--- epbl.jobs into the "Jobs" tab of the legacy Google Sheet (frozen since the
--- 2026-09-22 Supabase cutover, no longer written to by the app itself).
+-- SUPERSEDED 2026-12-14 -- this file originally defined epbl.export_jobs_for_sheet(p_key text)
+-- with a disclosed placeholder key literal ('<REDACTED-ROTATED-SEE-FILE-15>') plus
+-- GRANT EXECUTE TO anon, left in place after the 2026-12-08 redaction instead of
+-- being fully neutralized like 10_restore_admin_jobs.sql/12_restore_get_all_workers.sql
+-- were on 2026-12-05 for the exact same reason -- a scanner (or a human) reading
+-- this file still sees a live-looking anon-granted function definition here, even
+-- though it's long dead. 15_rotate_export_jobs_secret.sql's CREATE OR REPLACE is
+-- the real, live, bcrypt-hash-checked version.
 --
--- REDACTED 2026-12-08: this file originally hardcoded the shared secret
--- here in plaintext, committed to this public repo and granted to anon —
--- the 2026-12-05 daily audit flagged it Critical since anyone reading
--- GitHub could read the key and dump epbl.jobs. The secret was rotated the
--- same day to a bcrypt hash lookup in 15_rotate_export_jobs_secret.sql
--- (which supersedes the function body below via CREATE OR REPLACE) — the
--- literal value that was here is permanently dead and has been removed
--- from this file. See 15_rotate_export_jobs_secret.sql for the live logic.
-create or replace function epbl.export_jobs_for_sheet(p_key text)
-returns jsonb
-language plpgsql
-security definer
-set search_path = epbl, public
-as $$
-begin
-  if p_key is distinct from '<REDACTED-ROTATED-SEE-FILE-15>' then
-    return jsonb_build_object('success', false, 'error', 'Not authorized');
-  end if;
-  return jsonb_build_object(
-    'success', true,
-    'jobs', coalesce((select jsonb_agg(to_jsonb(j)) from epbl.jobs j), '[]'::jsonb)
-  );
-end;
-$$;
-
-grant execute on function epbl.export_jobs_for_sheet(text) to anon;
+-- Left intentionally empty (rather than deleted) so migration numbering stays
+-- stable. See 15_rotate_export_jobs_secret.sql for the live logic.

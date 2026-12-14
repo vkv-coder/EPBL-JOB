@@ -462,14 +462,14 @@ const RPC_MAP={
   saveRemark:['save_remark',{jobNo:'p_job_no',seq:'p_seq',remark:'p_remark'}],
   getDepts:['get_depts',{}],
   adminJobs:['admin_jobs',{adminToken:'p_admin_token'}],
-  getTodayBoard:['get_today_board',{}],
-  getTomorrowBoard:['get_tomorrow_board',{}],
-  getWeekBoard:['get_week_board',{}],
+  getTodayBoard:['get_today_board',{adminToken:'p_admin_token'}],
+  getTomorrowBoard:['get_tomorrow_board',{adminToken:'p_admin_token'}],
+  getWeekBoard:['get_week_board',{adminToken:'p_admin_token'}],
   assignWorker:['assign_worker',{jobNo:'p_job_no',seq:'p_seq',dept:'p_dept',workerId:'p_worker_id',workerName:'p_worker_name',adminToken:'p_admin_token',forceParallel:'p_force_parallel'}],
   reassignWorker:['reassign_worker',{jobNo:'p_job_no',seq:'p_seq',dept:'p_dept',oldWorkerId:'p_old_worker_id',newWorkerId:'p_new_worker_id',newWorkerName:'p_new_worker_name',adminToken:'p_admin_token'}],
   forceReassign:['force_reassign',{jobNo:'p_job_no',seq:'p_seq',dept:'p_dept',oldWorkerId:'p_old_worker_id',newWorkerId:'p_new_worker_id',newWorkerName:'p_new_worker_name',adminToken:'p_admin_token'}],
   manualAssign:['manual_assign',{jobNo:'p_job_no',seq:'p_seq',workerId:'p_worker_id',workerName:'p_worker_name',adminToken:'p_admin_token'}],
-  getWorkersByDept:['get_workers_by_dept',{dept:'p_dept'}],
+  getWorkersByDept:['get_workers_by_dept',{dept:'p_dept',adminToken:'p_admin_token'}],
   getWorkerBoard:['get_worker_board',{adminToken:'p_admin_token'}],
   createWorker:['create_worker',{name:'p_name',mobile:'p_mobile',dept1:'p_dept1',dept2:'p_dept2',adminToken:'p_admin_token'}],
   workerLogin:['worker_login',{mobile:'p_mobile',pin:'p_pin'}],
@@ -481,7 +481,7 @@ const RPC_MAP={
   getAllWorkers:['get_all_workers',{adminToken:'p_admin_token'}],
   toggleWorker:['toggle_worker',{workerId:'p_worker_id',active:'p_active',adminToken:'p_admin_token'}],
   deleteJob:['delete_job',{jobNo:'p_job_no',adminToken:'p_admin_token'}],
-  getUnassignedToday:['get_unassigned_today',{}],
+  getUnassignedToday:['get_unassigned_today',{adminToken:'p_admin_token'}],
   getWorkerHistory:['get_worker_history',{workerId:'p_worker_id'}],
   getPendingInspections:['get_pending_inspections',{adminToken:'p_admin_token'}],
   approveInspection:['approve_inspection',{inspId:'p_insp_id',adminToken:'p_admin_token',remarks:'p_remarks'}],
@@ -822,7 +822,7 @@ async function renderAdminMenu(){
     }).catch(()=>{});
   }
   if((now-weekBadgeTime)>WEEK_BADGE_TTL){
-    api({action:'getWeekBoard'}).then(d=>{
+    api({action:'getWeekBoard',adminToken:currentAdmin?.token||''}).then(d=>{
       if(d.success){weekBadgeCount=d.runningDelayed+d.overdueUnstarted;weekBadgeTime=Date.now();
         if(document.getElementById('scr-admin-home').classList.contains('active'))renderAdminMenu();}
     }).catch(()=>{});
@@ -950,7 +950,7 @@ async function loadTodayBoard(body){
     body.innerHTML=`<div class="loading"><div class="spinner"></div> Loading today's jobs...</div>`;
     // Load board and workers in parallel
     const [d, workers] = await Promise.all([
-      api({action:'getTodayBoard'}),
+      api({action:'getTodayBoard',adminToken:currentAdmin?.token||''}),
       getAllWorkersCached()
     ]);
     if(!d.success)throw new Error(d.error);
@@ -1129,7 +1129,7 @@ async function doAdminStop(){
 // ── TOMORROW BOARD ──
 async function loadTomorrowBoard(body){
   try{
-    const d=await api({action:'getTomorrowBoard'});
+    const d=await api({action:'getTomorrowBoard',adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     if(!d.board.length){body.innerHTML=`<div class="empty"><div class="empty-icon">✅</div><div class="empty-txt">Nothing planned for tomorrow</div></div>`;return;}
     const tom=new Date();tom.setDate(tom.getDate()+1);
@@ -1156,7 +1156,7 @@ async function loadTomorrowBoard(body){
 
 async function loadWeekBoard(body){
   try{
-    const d=await api({action:'getWeekBoard'});
+    const d=await api({action:'getWeekBoard',adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     body.innerHTML=`<div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:12px">📆 Next 7 Days</div>
       <div class="stat-row">

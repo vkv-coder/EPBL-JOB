@@ -456,7 +456,7 @@ const RPC_MAP={
   createJob:['create_job',{jobNo:'p_job_no',productType:'p_product_type',customerName:'p_customer_name',startDate:'p_start_date',adminToken:'p_admin_token'}],
   getMyJobs:['get_my_jobs',{workerId:'p_worker_id'}],
   getJobProcs:['get_job_procs',{jobNo:'p_job_no',workerId:'p_worker_id'}],
-  getJobSchedule:['get_job_schedule',{jobNo:'p_job_no'}],
+  getJobSchedule:['get_job_schedule',{jobNo:'p_job_no',adminToken:'p_admin_token'}],
   stampStart:['stamp_start',{jobNo:'p_job_no',seq:'p_seq',workerId:'p_worker_id',adminToken:'p_admin_token'}],
   stampStop:['stamp_stop',{jobNo:'p_job_no',seq:'p_seq',workerId:'p_worker_id',adminToken:'p_admin_token'}],
   saveRemark:['save_remark',{jobNo:'p_job_no',seq:'p_seq',remark:'p_remark'}],
@@ -1691,7 +1691,7 @@ async function loadManualSeqs(){
   if(!jobNo){seqDiv.innerHTML='';return;}
   seqDiv.innerHTML='<div class="loading"><div class="spinner"></div> Loading...</div>';
   try{
-    const d=await api({action:'getJobSchedule',jobNo});
+    const d=await api({action:'getJobSchedule',jobNo,adminToken:currentAdmin?.token||''});
     if(!d.success)throw new Error(d.error);
     const notStarted=d.procs.filter(p=>(p.status==='Pending'||p.status==='Rework')&&!p.isInspection);
     const active=d.procs.filter(p=>(p.status==='In Progress'||p.status==='Pending Inspection')&&!p.isInspection);

@@ -486,7 +486,7 @@ const RPC_MAP={
   getPendingInspections:['get_pending_inspections',{adminToken:'p_admin_token'}],
   approveInspection:['approve_inspection',{inspId:'p_insp_id',adminToken:'p_admin_token',remarks:'p_remarks'}],
   rejectInspection:['reject_inspection',{inspId:'p_insp_id',workerMobile:'p_worker_mobile',workerName:'p_worker_name',remarks:'p_remarks',adminToken:'p_admin_token'}],
-  getInspectionHistory:['get_inspection_history',{jobNo:'p_job_no'}],
+  getInspectionHistory:['get_inspection_history',{jobNo:'p_job_no',adminToken:'p_admin_token'}],
   getSummary:['get_summary',{adminToken:'p_admin_token'}],
   adminStop:['admin_stop',{jobNo:'p_job_no',seq:'p_seq',actEndTime:'p_act_end_time',adminToken:'p_admin_token',remark:'p_remark',excessReason:'p_excess_reason'}],
   saveAdminNote:['save_admin_note',{jobNo:'p_job_no',seq:'p_seq',note:'p_note',adminToken:'p_admin_token'}],

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'epbl-job-v8';
+const CACHE_NAME = 'epbl-job-v9';
 const ASSETS = [
   './',
   './index.html',
